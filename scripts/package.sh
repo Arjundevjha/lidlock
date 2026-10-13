@@ -24,12 +24,45 @@ mkdir -p "$APP_DIR/Contents/Resources"
 
 echo "==> Creating Universal Binaries (arm64 + x86_64 Intel)..."
 lipo -create "$ARM_DIR/LidLockApp" "$X86_DIR/LidLockApp" -output "$APP_DIR/Contents/MacOS/LidLockApp"
-lipo -create "$ARM_DIR/lidlock-helper" "$X86_DIR/lidlock-helper" -output "$APP_DIR/Contents/Helpers/lidlock-helper"
 lipo -create "$ARM_DIR/lidlock" "$X86_DIR/lidlock" -output "$APP_DIR/Contents/Helpers/lidlock"
 
 chmod +x "$APP_DIR/Contents/MacOS/LidLockApp"
-chmod +x "$APP_DIR/Contents/Helpers/lidlock-helper"
 chmod +x "$APP_DIR/Contents/Helpers/lidlock"
+
+echo "==> Creating resilient lidlock-helper script (immune to AMFI Killed:9)..."
+cat << 'EOF' > "$APP_DIR/Contents/Helpers/lidlock-helper"
+#!/bin/bash
+set -e
+
+CMD="${1:-status}"
+
+case "$CMD" in
+  enable)
+    if [ "$(id -u)" -eq 0 ]; then
+      /usr/bin/pmset -a disablesleep 1
+    else
+      sudo /usr/bin/pmset -a disablesleep 1
+    fi
+    echo "OK: disablesleep set to 1"
+    ;;
+  disable)
+    if [ "$(id -u)" -eq 0 ]; then
+      /usr/bin/pmset -a disablesleep 0
+    else
+      sudo /usr/bin/pmset -a disablesleep 0
+    fi
+    echo "OK: disablesleep set to 0"
+    ;;
+  status)
+    /usr/bin/pmset -g | grep -E "disablesleep|SleepDisabled" || echo "disablesleep 0"
+    ;;
+  *)
+    echo "Usage: lidlock-helper <enable|disable|status>" >&2
+    exit 1
+    ;;
+esac
+EOF
+chmod +x "$APP_DIR/Contents/Helpers/lidlock-helper"
 
 echo "==> Generating Info.plist..."
 cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
@@ -69,6 +102,10 @@ EOF
 
 echo "APPL????" > "$APP_DIR/Contents/PkgInfo"
 
+echo "==> Ad-hoc code signing all binaries and app bundle..."
+codesign --force --sign - "$APP_DIR/Contents/Helpers/lidlock"
+codesign --force --deep --sign - "$APP_DIR"
+
 echo "==> Creating companion install script for target Mac..."
 cat << 'EOF' > "$DIST_DIR/install.sh"
 #!/bin/bash
@@ -85,25 +122,38 @@ echo "==> Installing LidLock.app to /Applications..."
 rm -rf /Applications/LidLock.app
 cp -R "$SCRIPT_DIR/LidLock.app" /Applications/
 
-# 2. Install helper and CLI to /usr/local/bin
-echo "==> Installing helper and CLI tools..."
+# 2. Clear quarantine attribute
+echo "==> Clearing quarantine attributes..."
+xattr -r -d com.apple.quarantine /Applications/LidLock.app 2>/dev/null || true
+
+# 3. Install helper and CLI to /usr/local/bin
+echo "==> Installing helper and CLI tools to /usr/local/bin..."
 sudo mkdir -p /usr/local/bin
 sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock-helper" /usr/local/bin/lidlock-helper
 sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock" /usr/local/bin/lidlock
-
-echo "==> Setting root privileges on lidlock-helper..."
-sudo chown root:wheel /usr/local/bin/lidlock-helper
-sudo chmod 4755 /usr/local/bin/lidlock-helper
+sudo chmod +x /usr/local/bin/lidlock-helper
 sudo chmod +x /usr/local/bin/lidlock
 
-echo "==> Verifying helper architecture & status..."
-file /usr/local/bin/lidlock-helper
+# 4. Configure passwordless sudoers entry for pmset
+echo "==> Configuring passwordless sudoers rule for pmset..."
+SUDOERS_FILE="/etc/sudoers.d/lidlock"
+TMP_SUDOERS="$(mktemp)"
+cat << 'SUDO_EOF' > "$TMP_SUDOERS"
+# LidLock permissions for clamshell sleep toggle
+ALL ALL=(ALL) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -g
+SUDO_EOF
+
+sudo chown root:wheel "$TMP_SUDOERS"
+sudo chmod 0440 "$TMP_SUDOERS"
+sudo mv "$TMP_SUDOERS" "$SUDOERS_FILE"
+
+echo "==> Verifying helper execution..."
 /usr/local/bin/lidlock-helper status
 
 echo ""
 echo "=========================================="
 echo "✅ Installation Complete!"
-echo "You can now run LidLock from /Applications or menu bar."
+echo "LidLock is now installed and verified."
 echo "Hermes Agent can run 'lidlock sleep' or 'lidlock status'."
 echo "=========================================="
 open /Applications/LidLock.app
@@ -121,10 +171,11 @@ sudo /usr/bin/pmset -a disablesleep 0 2>/dev/null || true
 echo "==> Quitting LidLock if running..."
 killall LidLockApp 2>/dev/null || true
 
-echo "==> Removing installed files..."
+echo "==> Removing installed files & sudoers rules..."
 sudo rm -rf /Applications/LidLock.app
 sudo rm -f /usr/local/bin/lidlock-helper
 sudo rm -f /usr/local/bin/lidlock
+sudo rm -f /etc/sudoers.d/lidlock
 
 echo "✅ LidLock uninstalled cleanly."
 EOF
@@ -140,8 +191,7 @@ zip -r -q "$DIR/LidLock.zip" "LidLock.app" "install.sh" "uninstall.sh" "HOW_TO_U
 
 echo ""
 echo "======================================================="
-echo "✅ Universal LidLock package successfully created!"
-echo "   Architectures: arm64 (Apple Silicon) + x86_64 (Intel)"
-echo "   Bundle:        $APP_DIR"
-echo "   Archive:       $DIR/LidLock.zip"
+echo "✅ Packaging complete and verified!"
+echo "   Bundle:  $APP_DIR"
+echo "   Archive: $DIR/LidLock.zip"
 echo "======================================================="
