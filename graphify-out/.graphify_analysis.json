@@ -1,0 +1,371 @@
+{
+  "communities": {
+    "0": [
+      "anyobject",
+      "app",
+      "appkit",
+      "date",
+      "notification",
+      "nsapplicationdelegate",
+      "nsobject",
+      "scene",
+      "sources_lidlockapp_lidlockapp",
+      "sources_lidlockapp_lidlockapp_appdelegate",
+      "sources_lidlockapp_lidlockapp_appdelegate_applicationdidfinishlaunching",
+      "sources_lidlockapp_lidlockapp_appdelegate_applicationwillterminate",
+      "sources_lidlockapp_lidlockapp_lidlockapp",
+      "sources_lidlockapp_lidlockapp_lidlockapp_init",
+      "sources_lidlocklib_batterymonitor_batterymonitorprotocol",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_init",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_sendtestalert",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_setkeepawake",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_setupcontrolserverhandlers",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_start",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_stop",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_togglekeepawake",
+      "sources_lidlocklib_lidlockcoordinator_swift_bool",
+      "sources_lidlocklib_lidlockcoordinator_swift_string",
+      "sources_lidlocklib_powercontroller_powercontrollerprotocol",
+      "tests_lidlocktests_lidlockcoordinatortests_runlidlockcoordinatortests"
+    ],
+    "1": [
+      "cfrunloopsource",
+      "iokit_ps",
+      "sendable",
+      "sources_lidlocklib_batterymonitor",
+      "sources_lidlocklib_batterymonitor_batterymonitordelegate",
+      "sources_lidlocklib_batterymonitor_batterystate",
+      "sources_lidlocklib_batterymonitor_batterystate_init",
+      "sources_lidlocklib_batterymonitor_batterystatemachine",
+      "sources_lidlocklib_batterymonitor_batterystatemachine_init",
+      "sources_lidlocklib_batterymonitor_batterystatemachine_processstateupdate",
+      "sources_lidlocklib_batterymonitor_batterystatemachine_resetalerts",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor_handlepowersourcechange",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor_init",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor_readcurrentiokitstate",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor_startmonitoring",
+      "sources_lidlocklib_batterymonitor_iokitbatterymonitor_stopmonitoring",
+      "sources_lidlocklib_batterymonitor_mockbatterymonitor",
+      "sources_lidlocklib_batterymonitor_mockbatterymonitor_init",
+      "sources_lidlocklib_batterymonitor_mockbatterymonitor_simulatestatechange",
+      "sources_lidlocklib_batterymonitor_mockbatterymonitor_startmonitoring",
+      "sources_lidlocklib_batterymonitor_mockbatterymonitor_stopmonitoring",
+      "sources_lidlocklib_batterymonitor_swift_bool",
+      "sources_lidlocklib_batterymonitor_swift_double",
+      "sources_lidlocklib_batterymonitor_swift_int",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_batterystatedidchange"
+    ],
+    "2": [
+      "codable",
+      "codingkey",
+      "equatable",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_batterylevel",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_clamshellactive",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_device",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_event",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_ischarging",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_prompt",
+      "sources_lidlocklib_hermeswebhookclient_codingkeys_timestamp",
+      "sources_lidlocklib_hermeswebhookclient_hermesalertpayload",
+      "sources_lidlocklib_hermeswebhookclient_hermesalertpayload_init",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookclient_sendalert",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookclient_sendtestping",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookerror",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookerror_invalidurl",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookerror_servererror",
+      "sources_lidlocklib_hermeswebhookclient_swift_bool",
+      "sources_lidlocklib_hermeswebhookclient_swift_int",
+      "sources_lidlocklib_hermeswebhookclient_swift_string",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_batterydidreachemergencyfloor",
+      "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator_batterydidreachthreshold",
+      "sources_lidlocklib_lidlockcoordinator_swift_int"
+    ],
+    "3": [
+      "int32",
+      "localizederror",
+      "sources_lidlocklib_powercontroller",
+      "sources_lidlocklib_powercontroller_mockpowercontroller",
+      "sources_lidlocklib_powercontroller_mockpowercontroller_init",
+      "sources_lidlocklib_powercontroller_mockpowercontroller_putsystemtosleep",
+      "sources_lidlocklib_powercontroller_mockpowercontroller_setclamshellawake",
+      "sources_lidlocklib_powercontroller_powercontrollererror",
+      "sources_lidlocklib_powercontroller_powercontrollererror_helperexecutionfailed",
+      "sources_lidlocklib_powercontroller_powercontrollererror_helpernotinstalled",
+      "sources_lidlocklib_powercontroller_powercontrollererror_sleepfailed",
+      "sources_lidlocklib_powercontroller_swift_bool",
+      "sources_lidlocklib_powercontroller_swift_int",
+      "sources_lidlocklib_powercontroller_swift_string",
+      "sources_lidlocklib_powercontroller_swift_void",
+      "sources_lidlocklib_powercontroller_systempowercontroller",
+      "sources_lidlocklib_powercontroller_systempowercontroller_init",
+      "sources_lidlocklib_powercontroller_systempowercontroller_ishelperinstalled",
+      "sources_lidlocklib_powercontroller_systempowercontroller_putsystemtosleep",
+      "sources_lidlocklib_powercontroller_systempowercontroller_readcurrentawakestate",
+      "sources_lidlocklib_powercontroller_systempowercontroller_resolvedhelperpath",
+      "sources_lidlocklib_powercontroller_systempowercontroller_setclamshellawake"
+    ],
+    "4": [
+      "data",
+      "error",
+      "httpurlresponse",
+      "sources_lidlocklib_hermeswebhookclient",
+      "sources_lidlocklib_hermeswebhookclient_defaultwebhooksession",
+      "sources_lidlocklib_hermeswebhookclient_defaultwebhooksession_executepost",
+      "sources_lidlocklib_hermeswebhookclient_defaultwebhooksession_init",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookclient",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookclient_init",
+      "sources_lidlocklib_hermeswebhookclient_hermeswebhookerror_networkerror",
+      "sources_lidlocklib_hermeswebhookclient_mockwebhooksession",
+      "sources_lidlocklib_hermeswebhookclient_mockwebhooksession_executepost",
+      "sources_lidlocklib_hermeswebhookclient_mockwebhooksession_init",
+      "sources_lidlocklib_hermeswebhookclient_webhooksessionprotocol",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_makehttpresponse",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_processhttprequest",
+      "sources_lidlocklib_localcontrolserver_swift_int",
+      "sources_lidlocklib_localcontrolserver_swift_string",
+      "url",
+      "urlsession"
+    ],
+    "5": [
+      "observableobject",
+      "sources_lidlockapp_appview",
+      "sources_lidlockapp_appview_appview",
+      "sources_lidlockapp_appview_appview_batteryiconname",
+      "sources_lidlockapp_appview_appview_init",
+      "sources_lidlockapp_appview_swift_bool",
+      "sources_lidlockapp_appview_swift_string",
+      "sources_lidlocklib_preferencesmanager",
+      "sources_lidlocklib_preferencesmanager_keys",
+      "sources_lidlocklib_preferencesmanager_preferencesmanager",
+      "sources_lidlocklib_preferencesmanager_preferencesmanager_init",
+      "sources_lidlocklib_preferencesmanager_swift_bool",
+      "sources_lidlocklib_preferencesmanager_swift_double",
+      "sources_lidlocklib_preferencesmanager_swift_string",
+      "sources_lidlocklib_preferencesmanager_swift_uint16",
+      "swiftui",
+      "userdefaults",
+      "view"
+    ],
+    "6": [
+      "staticstring",
+      "t",
+      "tests_lidlocktests_batterythresholdtests_runbatterythresholdtests",
+      "tests_lidlocktests_hermeswebhooktests_runhermeswebhooktests",
+      "tests_lidlocktests_localcontrolservertests_runlocalcontrolservertests",
+      "tests_lidlocktests_testharness",
+      "tests_lidlocktests_testharness_assertequal",
+      "tests_lidlocktests_testharness_assertfalse",
+      "tests_lidlocktests_testharness_assertnotnil",
+      "tests_lidlocktests_testharness_asserttrue",
+      "tests_lidlocktests_testharness_fail",
+      "tests_lidlocktests_testharness_swift_bool",
+      "tests_lidlocktests_testharness_swift_string",
+      "tests_lidlocktests_testharness_testrunner",
+      "tests_lidlocktests_testharness_testrunner_recordfailure",
+      "tests_lidlocktests_testharness_testrunner_recordpass",
+      "tests_lidlocktests_testharness_testrunner_reset",
+      "uint"
+    ],
+    "7": [
+      "darwin",
+      "foundation",
+      "lidlocklib",
+      "sources_lidlockcli_main",
+      "sources_lidlockcli_main_executehttp",
+      "sources_lidlockcli_main_printusage",
+      "sources_lidlockcli_main_swift_string",
+      "sources_lidlockhelper_main",
+      "sources_lidlocklib_lidlockcoordinator",
+      "tests_lidlocktests_batterythresholdtests",
+      "tests_lidlocktests_hermeswebhooktests",
+      "tests_lidlocktests_lidlockcoordinatortests",
+      "tests_lidlocktests_localcontrolservertests",
+      "tests_lidlocktests_main"
+    ],
+    "8": [
+      "network",
+      "nwconnection",
+      "nwlistener",
+      "sources_lidlocklib_localcontrolserver",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_handleconnection",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_init",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_receivenextchunk",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_start",
+      "sources_lidlocklib_localcontrolserver_localcontrolserver_stop",
+      "sources_lidlocklib_localcontrolserver_swift_bool",
+      "sources_lidlocklib_localcontrolserver_swift_uint16",
+      "sources_lidlocklib_localcontrolserver_swift_void"
+    ],
+    "9": [
+      "package",
+      "packagedescription"
+    ],
+    "10": [
+      "scripts_package",
+      "scripts_package_sh__entry"
+    ]
+  },
+  "cohesion": {
+    "0": 0.1339031339031339,
+    "1": 0.19076923076923077,
+    "2": 0.14130434782608695,
+    "3": 0.1645021645021645,
+    "4": 0.16842105263157894,
+    "5": 0.12418300653594772,
+    "6": 0.3137254901960784,
+    "7": 0.18681318681318682,
+    "8": 0.21794871794871795,
+    "9": 1.0,
+    "10": 1.0
+  },
+  "gods": [
+    {
+      "id": "sources_lidlocklib_lidlockcoordinator_lidlockcoordinator",
+      "label": "LidLockCoordinator",
+      "degree": 28
+    },
+    {
+      "id": "sources_lidlocklib_batterymonitor_batterystate",
+      "label": "BatteryState",
+      "degree": 19
+    },
+    {
+      "id": "sources_lidlocklib_localcontrolserver_localcontrolserver",
+      "label": "LocalControlServer",
+      "degree": 17
+    },
+    {
+      "id": "foundation",
+      "label": "Foundation",
+      "degree": 14
+    },
+    {
+      "id": "sources_lidlocklib_batterymonitor_mockbatterymonitor",
+      "label": "MockBatteryMonitor",
+      "degree": 14
+    },
+    {
+      "id": "sources_lidlocklib_batterymonitor_iokitbatterymonitor",
+      "label": "IOKitBatteryMonitor",
+      "degree": 14
+    },
+    {
+      "id": "sources_lidlocklib_hermeswebhookclient_hermesalertpayload",
+      "label": "HermesAlertPayload",
+      "degree": 14
+    },
+    {
+      "id": "tests_lidlocktests_lidlockcoordinatortests_runlidlockcoordinatortests",
+      "label": "runLidLockCoordinatorTests()",
+      "degree": 14
+    },
+    {
+      "id": "sources_lidlocklib_powercontroller_powercontrollerprotocol",
+      "label": "PowerControllerProtocol",
+      "degree": 12
+    },
+    {
+      "id": "sources_lidlocklib_preferencesmanager_preferencesmanager",
+      "label": "PreferencesManager",
+      "degree": 12
+    }
+  ],
+  "surprises": [
+    {
+      "source": "runLidLockCoordinatorTests()",
+      "target": "BatteryState",
+      "source_files": [
+        "Tests/LidLockTests/LidLockCoordinatorTests.swift",
+        "Sources/LidLockLib/BatteryMonitor.swift"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "runLocalControlServerTests()",
+      "target": "BatteryState",
+      "source_files": [
+        "Tests/LidLockTests/LocalControlServerTests.swift",
+        "Sources/LidLockLib/BatteryMonitor.swift"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "runBatteryThresholdTests()",
+      "target": "MockBatteryMonitor",
+      "source_files": [
+        "Tests/LidLockTests/BatteryThresholdTests.swift",
+        "Sources/LidLockLib/BatteryMonitor.swift"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "runLidLockCoordinatorTests()",
+      "target": "MockBatteryMonitor",
+      "source_files": [
+        "Tests/LidLockTests/LidLockCoordinatorTests.swift",
+        "Sources/LidLockLib/BatteryMonitor.swift"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "runLocalControlServerTests()",
+      "target": "MockBatteryMonitor",
+      "source_files": [
+        "Tests/LidLockTests/LocalControlServerTests.swift",
+        "Sources/LidLockLib/BatteryMonitor.swift"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `LidLockCoordinator` connect `LidLockCoordinator` to `BatteryState`, `HermesAlertPayload`, `MockWebhookSession`, `PreferencesManager`, `Foundation`, `LocalControlServer`?",
+      "why": "High betweenness centrality (0.278) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Foundation` connect `Foundation` to `BatteryState`, `MockPowerController`, `MockWebhookSession`, `PreferencesManager`, `assertTrue`, `LocalControlServer`?",
+      "why": "High betweenness centrality (0.132) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `runLidLockCoordinatorTests()` connect `LidLockCoordinator` to `BatteryState`, `MockPowerController`, `MockWebhookSession`, `assertTrue`, `Foundation`?",
+      "why": "High betweenness centrality (0.130) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `BatteryState` (e.g. with `runLidLockCoordinatorTests()` and `runLocalControlServerTests()`) actually correct?",
+      "why": "`BatteryState` has 2 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 3 inferred relationships involving `MockBatteryMonitor` (e.g. with `runBatteryThresholdTests()` and `runLidLockCoordinatorTests()`) actually correct?",
+      "why": "`MockBatteryMonitor` has 3 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `PackageDescription`, `AppKit`, `Darwin` to the rest of the system?",
+      "why": "14 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `LidLockCoordinator` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.1339031339031339 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

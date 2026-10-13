@@ -1,0 +1,92 @@
+{
+  "Package.swift": {
+    "mtime": 1791869485.9331665,
+    "ast_hash": "00f6b087ee363b48660c5cef430ed18d",
+    "semantic_hash": "00f6b087ee363b48660c5cef430ed18d"
+  },
+  "Sources/LidLockApp/AppView.swift": {
+    "mtime": 1791868124.1981144,
+    "ast_hash": "28a9e1952602588e4720826c5feabcb7",
+    "semantic_hash": "28a9e1952602588e4720826c5feabcb7"
+  },
+  "Sources/LidLockApp/LidLockApp.swift": {
+    "mtime": 1791868134.112494,
+    "ast_hash": "f10cc7b09a0fd7e5e337488a9ce59e58",
+    "semantic_hash": "f10cc7b09a0fd7e5e337488a9ce59e58"
+  },
+  "Sources/LidLockCLI/main.swift": {
+    "mtime": 1791868103.5975976,
+    "ast_hash": "d3b15591e60b8ab604f6dc1cdd64913d",
+    "semantic_hash": "d3b15591e60b8ab604f6dc1cdd64913d"
+  },
+  "Sources/LidLockHelper/main.swift": {
+    "mtime": 1791868093.7655447,
+    "ast_hash": "1c53abefe6d817319d753e86ee0bf0fc",
+    "semantic_hash": "1c53abefe6d817319d753e86ee0bf0fc"
+  },
+  "Sources/LidLockLib/BatteryMonitor.swift": {
+    "mtime": 1791868042.212484,
+    "ast_hash": "8a936a402afcf10d643cfd49cc818098",
+    "semantic_hash": "8a936a402afcf10d643cfd49cc818098"
+  },
+  "Sources/LidLockLib/HermesWebhookClient.swift": {
+    "mtime": 1791868054.4422834,
+    "ast_hash": "ef1f2b8e746ea82a399f6287ed8a211c",
+    "semantic_hash": "ef1f2b8e746ea82a399f6287ed8a211c"
+  },
+  "Sources/LidLockLib/LidLockCoordinator.swift": {
+    "mtime": 1791869476.5380793,
+    "ast_hash": "c5d8fb9708ae9883d9014fa55b7fc604",
+    "semantic_hash": "c5d8fb9708ae9883d9014fa55b7fc604"
+  },
+  "Sources/LidLockLib/LocalControlServer.swift": {
+    "mtime": 1791869548.5524468,
+    "ast_hash": "47e0fa3ecb3d7df3459f3fdb5f6176c6",
+    "semantic_hash": "47e0fa3ecb3d7df3459f3fdb5f6176c6"
+  },
+  "Sources/LidLockLib/PowerController.swift": {
+    "mtime": 1791868018.8466783,
+    "ast_hash": "4c5e112fed476db9a9ed0a26c6760f56",
+    "semantic_hash": "4c5e112fed476db9a9ed0a26c6760f56"
+  },
+  "Sources/LidLockLib/PreferencesManager.swift": {
+    "mtime": 1791868026.080457,
+    "ast_hash": "cfc997ff71fe47d83c95cae438b34199",
+    "semantic_hash": "cfc997ff71fe47d83c95cae438b34199"
+  },
+  "Tests/LidLockTests/BatteryThresholdTests.swift": {
+    "mtime": 1791869500.178213,
+    "ast_hash": "a07cb987c59a13f92c745c371c467d37",
+    "semantic_hash": "a07cb987c59a13f92c745c371c467d37"
+  },
+  "Tests/LidLockTests/HermesWebhookTests.swift": {
+    "mtime": 1791869508.3785684,
+    "ast_hash": "733a0668f6cd12ab29538922335f4432",
+    "semantic_hash": "733a0668f6cd12ab29538922335f4432"
+  },
+  "Tests/LidLockTests/LidLockCoordinatorTests.swift": {
+    "mtime": 1791869524.150376,
+    "ast_hash": "7414da900b7f8432bcf6ad16cdba20d8",
+    "semantic_hash": "7414da900b7f8432bcf6ad16cdba20d8"
+  },
+  "Tests/LidLockTests/LocalControlServerTests.swift": {
+    "mtime": 1791869516.7771077,
+    "ast_hash": "babe8fd2d7225423f51836efa0205562",
+    "semantic_hash": "babe8fd2d7225423f51836efa0205562"
+  },
+  "Tests/LidLockTests/TestHarness.swift": {
+    "mtime": 1791869492.3580902,
+    "ast_hash": "3777ed8fec827047b9d4b894503525c5",
+    "semantic_hash": "3777ed8fec827047b9d4b894503525c5"
+  },
+  "Tests/LidLockTests/main.swift": {
+    "mtime": 1791869530.231384,
+    "ast_hash": "dfb9a64c10024e54e6936c7bf480f498",
+    "semantic_hash": "dfb9a64c10024e54e6936c7bf480f498"
+  },
+  "scripts/package.sh": {
+    "mtime": 1791869830.2385712,
+    "ast_hash": "bc08f4564a802ba33c753e29ef93c6f8",
+    "semantic_hash": "bc08f4564a802ba33c753e29ef93c6f8"
+  }
+}
