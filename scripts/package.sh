@@ -4,10 +4,14 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DIR"
 
-echo "==> Building LidLock release binaries..."
-swift build -c release
+echo "==> Building LidLock for Apple Silicon (arm64)..."
+swift build -c release --triple arm64-apple-macosx
 
-RELEASE_BIN_DIR="$DIR/.build/release"
+echo "==> Building LidLock for Intel (x86_64)..."
+swift build -c release --triple x86_64-apple-macosx
+
+ARM_DIR="$DIR/.build/arm64-apple-macosx/release"
+X86_DIR="$DIR/.build/x86_64-apple-macosx/release"
 DIST_DIR="$DIR/dist"
 APP_NAME="LidLock.app"
 APP_DIR="$DIST_DIR/$APP_NAME"
@@ -18,10 +22,14 @@ mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Helpers"
 mkdir -p "$APP_DIR/Contents/Resources"
 
-echo "==> Copying binaries..."
-cp "$RELEASE_BIN_DIR/LidLockApp" "$APP_DIR/Contents/MacOS/LidLockApp"
-cp "$RELEASE_BIN_DIR/lidlock-helper" "$APP_DIR/Contents/Helpers/lidlock-helper"
-cp "$RELEASE_BIN_DIR/lidlock" "$APP_DIR/Contents/Helpers/lidlock"
+echo "==> Creating Universal Binaries (arm64 + x86_64 Intel)..."
+lipo -create "$ARM_DIR/LidLockApp" "$X86_DIR/LidLockApp" -output "$APP_DIR/Contents/MacOS/LidLockApp"
+lipo -create "$ARM_DIR/lidlock-helper" "$X86_DIR/lidlock-helper" -output "$APP_DIR/Contents/Helpers/lidlock-helper"
+lipo -create "$ARM_DIR/lidlock" "$X86_DIR/lidlock" -output "$APP_DIR/Contents/Helpers/lidlock"
+
+chmod +x "$APP_DIR/Contents/MacOS/LidLockApp"
+chmod +x "$APP_DIR/Contents/Helpers/lidlock-helper"
+chmod +x "$APP_DIR/Contents/Helpers/lidlock"
 
 echo "==> Generating Info.plist..."
 cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
@@ -88,7 +96,8 @@ sudo chown root:wheel /usr/local/bin/lidlock-helper
 sudo chmod 4755 /usr/local/bin/lidlock-helper
 sudo chmod +x /usr/local/bin/lidlock
 
-echo "==> Verifying helper status..."
+echo "==> Verifying helper architecture & status..."
+file /usr/local/bin/lidlock-helper
 /usr/local/bin/lidlock-helper status
 
 echo ""
@@ -126,11 +135,13 @@ cp "$DIR/HOW_TO_USE.md" "$DIST_DIR/HOW_TO_USE.md"
 
 echo "==> Creating distributable zip archive..."
 cd "$DIST_DIR"
+rm -f "$DIR/LidLock.zip"
 zip -r -q "$DIR/LidLock.zip" "LidLock.app" "install.sh" "uninstall.sh" "HOW_TO_USE.md"
 
 echo ""
 echo "======================================================="
-echo "✅ LidLock successfully packaged!"
-echo "   Bundle:  $APP_DIR"
-echo "   Archive: $DIR/LidLock.zip"
+echo "✅ Universal LidLock package successfully created!"
+echo "   Architectures: arm64 (Apple Silicon) + x86_64 (Intel)"
+echo "   Bundle:        $APP_DIR"
+echo "   Archive:       $DIR/LidLock.zip"
 echo "======================================================="
