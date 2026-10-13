@@ -1,0 +1,35 @@
+# Tasks: LidLock Development
+
+- [ ] 1. Project Initialization & SPM Setup <!-- id: 1 -->
+  - [ ] Initialize Package.swift with LidLockLib, LidLockHelper, LidLockCLI, LidLockApp, LidLockTests <!-- id: 1.1 -->
+  - [ ] Run graphify on repository to build knowledge graph <!-- id: 1.2 -->
+  - [ ] Git commit initial structure <!-- id: 1.3 -->
+- [ ] 2. Core Domain Implementation (`LidLockLib`) <!-- id: 2 -->
+  - [ ] Implement `PowerControllerProtocol` (Mock & System) <!-- id: 2.1 -->
+  - [ ] Implement `PreferencesManager` for persistent configuration <!-- id: 2.2 -->
+  - [ ] Implement `BatteryMonitor` with native IOKit push notifications & debounce state machine <!-- id: 2.3 -->
+  - [ ] Implement `HermesWebhookClient` with structured JSON payloads <!-- id: 2.4 -->
+  - [ ] Implement `LocalControlServer` (Network.framework NWListener HTTP server) <!-- id: 2.5 -->
+  - [ ] Git commit LidLockLib <!-- id: 2.6 -->
+- [ ] 3. Automated Test Suite (`LidLockTests`) <!-- id: 3 -->
+  - [ ] Test BatteryMonitor state machine (threshold trigger, rearming on AC, emergency floor) <!-- id: 3.1 -->
+  - [ ] Test HermesWebhookClient payload generation & mock HTTP delivery <!-- id: 3.2 -->
+  - [ ] Test LocalControlServer routes (/status, /sleep, /continue, /wake) <!-- id: 3.3 -->
+  - [ ] Run `swift test` and verify 100% pass rate <!-- id: 3.4 -->
+  - [ ] Git commit test suite <!-- id: 3.5 -->
+- [ ] 4. Privileged Helper & CLI Tool <!-- id: 4 -->
+  - [ ] Implement `LidLockHelper` with strict whitelist input validation <!-- id: 4.1 -->
+  - [ ] Implement `LidLockCLI` for Hermes Agent local shell invocations <!-- id: 4.2 -->
+  - [ ] Git commit helper and CLI <!-- id: 4.3 -->
+- [ ] 5. Native SwiftUI Menu Bar Application (`LidLockApp`) <!-- id: 5 -->
+  - [ ] Implement Menu Bar status item with dynamic icons & tooltips <!-- id: 5.1 -->
+  - [ ] Implement Popover UI: Toggle switch, battery gauge, Hermes status & Test Alert button <!-- id: 5.2 -->
+  - [ ] Implement Settings view: Thresholds (15%, 4%), Gateway URL, Port <!-- id: 5.3 -->
+  - [ ] Implement termination & signal handlers (SIGTERM, SIGINT) to ensure sleep restoration <!-- id: 5.4 -->
+  - [ ] Git commit Menu Bar application <!-- id: 5.5 -->
+- [ ] 6. Packaging, Distribution & Verification <!-- id: 6 -->
+  - [ ] Create `scripts/package.sh` to assemble standalone `LidLock.app` bundle <!-- id: 6.1 -->
+  - [ ] Build release binaries (`swift build -c release`) and package into `LidLock.app` & `LidLock.zip` <!-- id: 6.2 -->
+  - [ ] Write comprehensive `HOW_TO_USE.md` with 3-step setup guide for the target MacBook <!-- id: 6.3 -->
+  - [ ] Run graphify update & commit all deliverables <!-- id: 6.4 -->
+  - [ ] Update repository handoff.md <!-- id: 6.5 -->
