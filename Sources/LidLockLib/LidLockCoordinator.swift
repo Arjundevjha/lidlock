@@ -7,7 +7,9 @@ public final class LidLockCoordinator: BatteryMonitorDelegate, ObservableObject 
 
     @Published public private(set) var isAwakeActive: Bool = false
     @Published public private(set) var currentBatteryState: BatteryState
-    @Published public private(set) var helperInstalled: Bool = false
+    @Published public private(set) var hasSleepPermission: Bool = false
+
+    public var helperInstalled: Bool { hasSleepPermission }
 
     public init(powerController: PowerControllerProtocol,
                 batteryMonitor: BatteryMonitorProtocol,
@@ -23,16 +25,20 @@ public final class LidLockCoordinator: BatteryMonitorDelegate, ObservableObject 
 
     public func start() {
         batteryMonitor.startMonitoring()
+        refreshPermissionStatus()
 
-        if let sysPower = powerController as? SystemPowerController {
-            self.helperInstalled = sysPower.isHelperInstalled()
-        } else {
-            self.helperInstalled = true
-        }
-
-        if preferences.keepAwakeOnLaunch {
+        if preferences.keepAwakeOnLaunch && hasSleepPermission {
             try? setKeepAwake(true)
         }
+    }
+
+    public func refreshPermissionStatus() {
+        self.hasSleepPermission = powerController.hasSleepPermission
+    }
+
+    public func grantSleepPermission() throws {
+        try powerController.setupSleepPermission()
+        self.hasSleepPermission = powerController.hasSleepPermission
     }
 
     public func stop() {

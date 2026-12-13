@@ -122,4 +122,70 @@ func runLidLockCoordinatorTests() {
     } catch {
         fail("SystemPowerController assertion test threw unexpected error: \(error)")
     }
+
+    // Test 5: Sleep permission initialization, grantSleepPermission, and error propagation
+    do {
+        let mockPower = MockPowerController(initialAwake: false, hasSleepPermission: false)
+        let mockBattery = MockBatteryMonitor()
+        let suiteName = "com.lidlock.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let prefs = PreferencesManager(defaults: defaults)
+        prefs.keepAwakeOnLaunch = true
+
+        let coordinator = LidLockCoordinator(
+            powerController: mockPower,
+            batteryMonitor: mockBattery,
+            preferences: prefs
+        )
+        coordinator.start()
+
+        assertFalse(coordinator.hasSleepPermission, "Coordinator should reflect missing sleep permission")
+        assertFalse(coordinator.isAwakeActive, "Should not auto-enable keepAwakeOnLaunch without sleep permission")
+
+        // User cancels admin prompt
+        mockPower.setupPermissionError = .userCancelled
+        do {
+            try coordinator.grantSleepPermission()
+            fail("Expected userCancelled error")
+        } catch PowerControllerError.userCancelled {
+            assertFalse(coordinator.hasSleepPermission, "Permission should remain false after cancel")
+        } catch {
+            fail("Unexpected error: \(error)")
+        }
+
+        // Setup failure
+        mockPower.setupPermissionError = .permissionSetupFailed(message: "visudo failed")
+        do {
+            try coordinator.grantSleepPermission()
+            fail("Expected permissionSetupFailed error")
+        } catch PowerControllerError.permissionSetupFailed(let msg) {
+            assertEqual(msg, "visudo failed", "Should propagate permissionSetupFailed message")
+            assertFalse(coordinator.hasSleepPermission, "Permission should remain false on failure")
+        } catch {
+            fail("Unexpected error: \(error)")
+        }
+
+        // Success
+        mockPower.setupPermissionError = nil
+        do {
+            try coordinator.grantSleepPermission()
+            assertTrue(coordinator.hasSleepPermission, "Coordinator should update hasSleepPermission after grant")
+            assertEqual(mockPower.setupPermissionCallCount, 3, "Should invoke setupSleepPermission 3 times")
+        } catch {
+            fail("Unexpected error on permission grant: \(error)")
+        }
+    }
+
+    // Test 6: LaunchAtLoginManager toggling
+    do {
+        let manager = MockLaunchAtLoginManager(isEnabled: false)
+        assertFalse(manager.isEnabled, "Initial LaunchAtLogin state should be false")
+        try manager.setEnabled(true)
+        assertTrue(manager.isEnabled, "LaunchAtLogin should be true after enabling")
+        try manager.setEnabled(false)
+        assertFalse(manager.isEnabled, "LaunchAtLogin should be false after disabling")
+    } catch {
+        fail("LaunchAtLoginManager test threw unexpected error: \(error)")
+    }
 }

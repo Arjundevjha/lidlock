@@ -7,6 +7,9 @@ public struct AppView: View {
 
     @State private var showingSettings: Bool = false
     @State private var showingHelperAlert: Bool = false
+    @State private var permissionErrorMessage: String?
+    @State private var launchAtLogin: Bool = SystemLaunchAtLoginManager.shared.isEnabled
+    @State private var launchAtLoginError: String?
 
     public init(coordinator: LidLockCoordinator) {
         self.coordinator = coordinator
@@ -16,6 +19,11 @@ public struct AppView: View {
         VStack(spacing: 12) {
             headerView
             Divider()
+
+            if !coordinator.hasSleepPermission {
+                permissionBanner
+            }
+
             toggleSection
             batterySection
 
@@ -58,6 +66,39 @@ public struct AppView: View {
         }
     }
 
+    // MARK: - Permission Banner
+    private var permissionBanner: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.shield.fill")
+                    .foregroundColor(.orange)
+                Text("One-time sleep permission needed")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+            }
+
+            Text("LidLock needs a one-time macOS admin approval to keep your Mac awake with the lid closed.")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+
+            if let permissionErrorMessage {
+                Text(permissionErrorMessage)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+            }
+
+            Button("Grant Sleep Permission…") {
+                requestSleepPermission()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.12))
+        .cornerRadius(8)
+    }
+
     // MARK: - Main Toggle
     private var toggleSection: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -67,6 +108,7 @@ public struct AppView: View {
                     do {
                         try coordinator.setKeepAwake(newValue)
                     } catch {
+                        coordinator.refreshPermissionStatus()
                         showingHelperAlert = true
                     }
                 }
@@ -82,9 +124,12 @@ public struct AppView: View {
             .toggleStyle(.switch)
             .alert(isPresented: $showingHelperAlert) {
                 Alert(
-                    title: Text("Helper Tool Required"),
-                    message: Text("LidLock needs root privileges on this Mac to toggle system sleep. Please install the helper using the terminal guide in HOW_TO_USE.md."),
-                    dismissButton: .default(Text("OK"))
+                    title: Text("Sleep Permission Required"),
+                    message: Text("LidLock needs one-time administrator approval to configure macOS sleep settings."),
+                    primaryButton: .default(Text("Grant Permission…")) {
+                        requestSleepPermission()
+                    },
+                    secondaryButton: .cancel()
                 )
             }
         }
@@ -143,10 +188,42 @@ public struct AppView: View {
                 set: { preferences.keepAwakeOnLaunch = $0 }
             ))
             .font(.caption2)
+
+            Toggle("Launch at Login", isOn: Binding(
+                get: { launchAtLogin },
+                set: { newValue in
+                    do {
+                        try SystemLaunchAtLoginManager.shared.setEnabled(newValue)
+                        launchAtLogin = SystemLaunchAtLoginManager.shared.isEnabled
+                        launchAtLoginError = nil
+                    } catch {
+                        launchAtLogin = SystemLaunchAtLoginManager.shared.isEnabled
+                        launchAtLoginError = error.localizedDescription
+                    }
+                }
+            ))
+            .font(.caption2)
+
+            if let launchAtLoginError {
+                Text(launchAtLoginError)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+            }
         }
         .padding(8)
         .background(Color(NSColor.controlBackgroundColor).opacity(0.6))
         .cornerRadius(8)
+    }
+
+    private func requestSleepPermission() {
+        do {
+            try coordinator.grantSleepPermission()
+            permissionErrorMessage = nil
+        } catch PowerControllerError.userCancelled {
+            permissionErrorMessage = nil
+        } catch {
+            permissionErrorMessage = error.localizedDescription
+        }
     }
 
     // MARK: - Footer
