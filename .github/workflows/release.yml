@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: swift run lidlock-tests
+
+      - name: Package universal LidLock.zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ./scripts/package.sh --version "$VERSION"
+          shasum -a 256 LidLock.zip > LidLock.zip.sha256
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            LidLock.zip \
+            LidLock.zip.sha256 \
+            --title "LidLock $GITHUB_REF_NAME" \
+            --generate-notes

@@ -4,16 +4,7 @@ print("========================================")
 print("     LidLock Test Suite Runner          ")
 print("========================================")
 
-runBatteryThresholdTests()
-runLocalControlServerTests()
-
-let semaphore = DispatchSemaphore(value: 0)
-Task {
-    await runHermesWebhookTests()
-    await runLidLockCoordinatorTests()
-    semaphore.signal()
-}
-semaphore.wait()
+runLidLockCoordinatorTests()
 
 let runner = TestRunner.shared
 print("\n========================================")

@@ -6,23 +6,26 @@ public struct AppView: View {
     @ObservedObject var preferences: PreferencesManager = PreferencesManager.shared
 
     @State private var showingSettings: Bool = false
-    @State private var webhookURLInput: String = ""
-    @State private var testAlertInProgress: Bool = false
-    @State private var testAlertResultText: String?
     @State private var showingHelperAlert: Bool = false
+    @State private var permissionErrorMessage: String?
+    @State private var launchAtLogin: Bool = SystemLaunchAtLoginManager.shared.isEnabled
+    @State private var launchAtLoginError: String?
 
     public init(coordinator: LidLockCoordinator) {
         self.coordinator = coordinator
-        self._webhookURLInput = State(initialValue: PreferencesManager.shared.hermesWebhookURL)
     }
 
     public var body: some View {
         VStack(spacing: 12) {
             headerView
             Divider()
+
+            if !coordinator.hasSleepPermission {
+                permissionBanner
+            }
+
             toggleSection
             batterySection
-            hermesGatewaySection
 
             if showingSettings {
                 Divider()
@@ -33,10 +36,7 @@ public struct AppView: View {
             footerSection
         }
         .padding(14)
-        .frame(width: 320)
-        .onAppear {
-            webhookURLInput = preferences.hermesWebhookURL
-        }
+        .frame(width: 300)
     }
 
     // MARK: - Header
@@ -50,7 +50,7 @@ public struct AppView: View {
                 Text("LidLock")
                     .font(.headline)
                     .fontWeight(.bold)
-                Text(coordinator.isAwakeActive ? "Closed-Lid Awake Mode ACTIVE" : "Normal Sleep Mode")
+                Text(coordinator.isAwakeActive ? "Never Sleep Mode ACTIVE" : "Normal Sleep Mode")
                     .font(.caption)
                     .foregroundColor(coordinator.isAwakeActive ? .green : .secondary)
             }
@@ -62,8 +62,41 @@ public struct AppView: View {
                     .foregroundColor(showingSettings ? .accentColor : .primary)
             }
             .buttonStyle(.plain)
-            .help("Settings & Thresholds")
+            .help("Settings")
         }
+    }
+
+    // MARK: - Permission Banner
+    private var permissionBanner: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.shield.fill")
+                    .foregroundColor(.orange)
+                Text("One-time sleep permission needed")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+            }
+
+            Text("LidLock needs a one-time macOS admin approval to keep your Mac awake with the lid closed.")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+
+            if let permissionErrorMessage {
+                Text(permissionErrorMessage)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+            }
+
+            Button("Grant Sleep Permission…") {
+                requestSleepPermission()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.12))
+        .cornerRadius(8)
     }
 
     // MARK: - Main Toggle
@@ -75,14 +108,15 @@ public struct AppView: View {
                     do {
                         try coordinator.setKeepAwake(newValue)
                     } catch {
+                        coordinator.refreshPermissionStatus()
                         showingHelperAlert = true
                     }
                 }
             )) {
                 VStack(alignment: .leading) {
-                    Text("Keep Awake with Lid Closed")
+                    Text("Force Never Sleep")
                         .font(.system(size: 13, weight: .semibold))
-                    Text("Prevents sleep when clamshell is shut")
+                    Text("Stays awake on battery/AC, lid closed, or locked")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -90,9 +124,12 @@ public struct AppView: View {
             .toggleStyle(.switch)
             .alert(isPresented: $showingHelperAlert) {
                 Alert(
-                    title: Text("Helper Tool Required"),
-                    message: Text("LidLock needs root privileges on this Mac to toggle system sleep. Please install the helper using the terminal guide in HOW_TO_USE.md."),
-                    dismissButton: .default(Text("OK"))
+                    title: Text("Sleep Permission Required"),
+                    message: Text("LidLock needs one-time administrator approval to configure macOS sleep settings."),
+                    primaryButton: .default(Text("Grant Permission…")) {
+                        requestSleepPermission()
+                    },
+                    secondaryButton: .cancel()
                 )
             }
         }
@@ -104,12 +141,11 @@ public struct AppView: View {
     // MARK: - Battery Section
     private var batterySection: some View {
         let state = coordinator.currentBatteryState
-        let isLow = Double(state.level) <= preferences.alertThreshold
 
         return HStack(spacing: 10) {
             Image(systemName: batteryIconName(for: state))
                 .font(.system(size: 20))
-                .foregroundColor(isLow ? .red : (state.isCharging ? .green : .primary))
+                .foregroundColor(state.isCharging ? .green : .primary)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
@@ -128,59 +164,11 @@ public struct AppView: View {
                             .frame(height: 6)
 
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(isLow ? Color.red : (state.isCharging ? Color.green : Color.accentColor))
+                            .fill(state.isCharging ? Color.green : Color.accentColor)
                             .frame(width: geo.size.width * CGFloat(max(0, min(100, state.level))) / 100.0, height: 6)
                     }
                 }
                 .frame(height: 6)
-            }
-        }
-        .padding(8)
-        .background(Color(NSColor.controlBackgroundColor))
-        .cornerRadius(8)
-    }
-
-    // MARK: - Hermes Gateway Section
-    private var hermesGatewaySection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "message.badge.filled.fill")
-                    .foregroundColor(.blue)
-                Text("Hermes WhatsApp Gateway")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                Spacer()
-                if testAlertInProgress {
-                    ProgressView()
-                        .scaleEffect(0.6)
-                }
-            }
-
-            if let result = testAlertResultText {
-                Text(result)
-                    .font(.caption2)
-                    .foregroundColor(result.contains("SUCCESS") ? .green : .red)
-                    .lineLimit(2)
-            }
-
-            HStack {
-                Text("Triggers WhatsApp alert at \(Int(preferences.alertThreshold))%")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-
-                Spacer()
-
-                Button("Test Alert") {
-                    testAlertInProgress = true
-                    testAlertResultText = nil
-                    Task {
-                        let (ok, msg) = await coordinator.sendTestAlert()
-                        testAlertInProgress = false
-                        testAlertResultText = ok ? "SUCCESS: Alert received!" : "ERROR: \(msg)"
-                    }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
             }
         }
         .padding(8)
@@ -195,53 +183,52 @@ public struct AppView: View {
                 .font(.caption)
                 .fontWeight(.bold)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Low Battery Alert Threshold: \(Int(preferences.alertThreshold))%")
-                    .font(.caption2)
-                Slider(value: Binding(
-                    get: { preferences.alertThreshold },
-                    set: { preferences.alertThreshold = $0 }
-                ), in: 5...30, step: 1)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Emergency Safety Sleep Floor: \(Int(preferences.emergencyFloor))%")
-                    .font(.caption2)
-                Slider(value: Binding(
-                    get: { preferences.emergencyFloor },
-                    set: { preferences.emergencyFloor = $0 }
-                ), in: 2...10, step: 1)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Hermes Webhook URL:")
-                    .font(.caption2)
-                TextField("http://127.0.0.1:8080/webhook", text: $webhookURLInput)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
-                    .onSubmit {
-                        preferences.hermesWebhookURL = webhookURLInput
-                    }
-            }
-
             Toggle("Keep Awake on App Launch", isOn: Binding(
                 get: { preferences.keepAwakeOnLaunch },
                 set: { preferences.keepAwakeOnLaunch = $0 }
             ))
             .font(.caption2)
+
+            Toggle("Launch at Login", isOn: Binding(
+                get: { launchAtLogin },
+                set: { newValue in
+                    do {
+                        try SystemLaunchAtLoginManager.shared.setEnabled(newValue)
+                        launchAtLogin = SystemLaunchAtLoginManager.shared.isEnabled
+                        launchAtLoginError = nil
+                    } catch {
+                        launchAtLogin = SystemLaunchAtLoginManager.shared.isEnabled
+                        launchAtLoginError = error.localizedDescription
+                    }
+                }
+            ))
+            .font(.caption2)
+
+            if let launchAtLoginError {
+                Text(launchAtLoginError)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+            }
         }
         .padding(8)
         .background(Color(NSColor.controlBackgroundColor).opacity(0.6))
         .cornerRadius(8)
     }
 
+    private func requestSleepPermission() {
+        do {
+            try coordinator.grantSleepPermission()
+            permissionErrorMessage = nil
+        } catch PowerControllerError.userCancelled {
+            permissionErrorMessage = nil
+        } catch {
+            permissionErrorMessage = error.localizedDescription
+        }
+    }
+
     // MARK: - Footer
     private var footerSection: some View {
         HStack {
-            Text("Port: \(preferences.localControlPort)")
-                .font(.caption2)
-                .foregroundColor(.secondary)
-
             Spacer()
 
             Button("Quit LidLock") {

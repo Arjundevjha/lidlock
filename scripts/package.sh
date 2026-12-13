@@ -4,14 +4,27 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DIR"
 
-echo "==> Building LidLock for Apple Silicon (arm64)..."
-swift build -c release --triple arm64-apple-macosx
+NATIVE_ONLY=false
+APP_VERSION="1.0.0"
 
-echo "==> Building LidLock for Intel (x86_64)..."
-swift build -c release --triple x86_64-apple-macosx
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --native)
+      NATIVE_ONLY=true
+      shift
+      ;;
+    --version)
+      APP_VERSION="${2:?--version requires a value}"
+      shift 2
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo "Usage: $0 [--native] [--version <ver>]" >&2
+      exit 1
+      ;;
+  esac
+done
 
-ARM_DIR="$DIR/.build/arm64-apple-macosx/release"
-X86_DIR="$DIR/.build/x86_64-apple-macosx/release"
 DIST_DIR="$DIR/dist"
 APP_NAME="LidLock.app"
 APP_DIR="$DIST_DIR/$APP_NAME"
@@ -22,12 +35,27 @@ mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Helpers"
 mkdir -p "$APP_DIR/Contents/Resources"
 
-echo "==> Creating Universal Binaries (arm64 + x86_64 Intel)..."
-lipo -create "$ARM_DIR/LidLockApp" "$X86_DIR/LidLockApp" -output "$APP_DIR/Contents/MacOS/LidLockApp"
-lipo -create "$ARM_DIR/lidlock" "$X86_DIR/lidlock" -output "$APP_DIR/Contents/Helpers/lidlock"
+if [ "$NATIVE_ONLY" = true ]; then
+  ARCH="$(uname -m)"
+  echo "==> Building LidLock natively for $ARCH..."
+  swift build -c release
+  BIN_PATH="$(swift build -c release --show-bin-path)/LidLockApp"
+  cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/LidLockApp"
+else
+  echo "==> Building LidLock for Apple Silicon (arm64)..."
+  swift build -c release --triple arm64-apple-macosx
+
+  echo "==> Building LidLock for Intel (x86_64)..."
+  swift build -c release --triple x86_64-apple-macosx
+
+  ARM_DIR="$DIR/.build/arm64-apple-macosx/release"
+  X86_DIR="$DIR/.build/x86_64-apple-macosx/release"
+
+  echo "==> Creating Universal Binary (arm64 + x86_64 Intel)..."
+  lipo -create "$ARM_DIR/LidLockApp" "$X86_DIR/LidLockApp" -output "$APP_DIR/Contents/MacOS/LidLockApp"
+fi
 
 chmod +x "$APP_DIR/Contents/MacOS/LidLockApp"
-chmod +x "$APP_DIR/Contents/Helpers/lidlock"
 
 echo "==> Creating resilient lidlock-helper script (immune to AMFI Killed:9)..."
 cat << 'EOF' > "$APP_DIR/Contents/Helpers/lidlock-helper"
@@ -65,7 +93,7 @@ EOF
 chmod +x "$APP_DIR/Contents/Helpers/lidlock-helper"
 
 echo "==> Generating Info.plist..."
-cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
+cat << EOF > "$APP_DIR/Contents/Info.plist"
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -85,7 +113,7 @@ cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>${APP_VERSION}</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
@@ -102,8 +130,7 @@ EOF
 
 echo "APPL????" > "$APP_DIR/Contents/PkgInfo"
 
-echo "==> Ad-hoc code signing all binaries and app bundle..."
-codesign --force --sign - "$APP_DIR/Contents/Helpers/lidlock"
+echo "==> Ad-hoc code signing app bundle..."
 codesign --force --deep --sign - "$APP_DIR"
 
 echo "==> Creating companion install script for target Mac..."
@@ -126,13 +153,11 @@ cp -R "$SCRIPT_DIR/LidLock.app" /Applications/
 echo "==> Clearing quarantine attributes..."
 xattr -r -d com.apple.quarantine /Applications/LidLock.app 2>/dev/null || true
 
-# 3. Install helper and CLI to /usr/local/bin
-echo "==> Installing helper and CLI tools to /usr/local/bin..."
+# 3. Install helper to /usr/local/bin
+echo "==> Installing helper tool to /usr/local/bin..."
 sudo mkdir -p /usr/local/bin
 sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock-helper" /usr/local/bin/lidlock-helper
-sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock" /usr/local/bin/lidlock
 sudo chmod +x /usr/local/bin/lidlock-helper
-sudo chmod +x /usr/local/bin/lidlock
 
 # 4. Configure passwordless sudoers entry for pmset
 echo "==> Configuring passwordless sudoers rule for pmset..."
@@ -145,6 +170,7 @@ SUDO_EOF
 
 sudo chown root:wheel "$TMP_SUDOERS"
 sudo chmod 0440 "$TMP_SUDOERS"
+sudo /usr/sbin/visudo -cf "$TMP_SUDOERS" >/dev/null
 sudo mv "$TMP_SUDOERS" "$SUDOERS_FILE"
 
 echo "==> Verifying helper execution..."
@@ -154,7 +180,6 @@ echo ""
 echo "=========================================="
 echo "✅ Installation Complete!"
 echo "LidLock is now installed and verified."
-echo "Hermes Agent can run 'lidlock sleep' or 'lidlock status'."
 echo "=========================================="
 open /Applications/LidLock.app
 EOF
@@ -174,7 +199,6 @@ killall LidLockApp 2>/dev/null || true
 echo "==> Removing installed files & sudoers rules..."
 sudo rm -rf /Applications/LidLock.app
 sudo rm -f /usr/local/bin/lidlock-helper
-sudo rm -f /usr/local/bin/lidlock
 sudo rm -f /etc/sudoers.d/lidlock
 
 echo "✅ LidLock uninstalled cleanly."
@@ -182,12 +206,23 @@ EOF
 chmod +x "$DIST_DIR/uninstall.sh"
 
 echo "==> Copying setup instructions..."
-cp "$DIR/HOW_TO_USE.md" "$DIST_DIR/HOW_TO_USE.md"
+DOC_FILE=""
+if [ -f "$DIR/README.md" ]; then
+  cp "$DIR/README.md" "$DIST_DIR/README.md"
+  DOC_FILE="README.md"
+elif [ -f "$DIR/HOW_TO_USE.md" ]; then
+  cp "$DIR/HOW_TO_USE.md" "$DIST_DIR/HOW_TO_USE.md"
+  DOC_FILE="HOW_TO_USE.md"
+fi
 
 echo "==> Creating distributable zip archive..."
 cd "$DIST_DIR"
 rm -f "$DIR/LidLock.zip"
-zip -r -q "$DIR/LidLock.zip" "LidLock.app" "install.sh" "uninstall.sh" "HOW_TO_USE.md"
+if [ -n "$DOC_FILE" ]; then
+  zip -r -q "$DIR/LidLock.zip" "LidLock.app" "install.sh" "uninstall.sh" "$DOC_FILE"
+else
+  zip -r -q "$DIR/LidLock.zip" "LidLock.app" "install.sh" "uninstall.sh"
+fi
 
 echo ""
 echo "======================================================="

@@ -1,28 +1,24 @@
-# Session Handoff: LidLock macOS Clamshell Wake Utility & Hermes WhatsApp Integration
+# Session Handoff: LidLock macOS Never-Sleep Menu Bar Utility
 
 ## Executive Summary
-1. **Goal Accomplished**: Created `LidLock`, a native macOS Menu Bar application and helper utility suite that keeps a target MacBook awake with the lid closed (closed-shell / clamshell mode) on both battery and AC power, integrates with Hermes Agent via WhatsApp webhook alerts at 15% battery, provides local HTTP and CLI control endpoints (`lidlock sleep`), and includes an automatic 4% emergency sleep fail-safe floor.
-2. **AMFI Killed: 9 Fix Applied**:
-   - The photo from the user showed: `./install.sh: line 28: 1456 Killed: 9 /usr/local/bin/lidlock-helper status`.
-   - **Root Cause**: On macOS, Apple Mobile File Integrity (AMFI) immediately sends `SIGKILL` (`Killed: 9`) to any `setuid root` (`chmod 4755`) binary that lacks an Apple Developer ID signature or has invalidated ad-hoc signatures after `lipo`.
-   - **Solution**:
-     - Switched `lidlock-helper` to an executable shell wrapper backed by a passwordless sudoers entry (`/etc/sudoers.d/lidlock`). This eliminates the fragile `setuid root` binary requirement and is 100% immune to AMFI kills across all macOS versions.
-     - Added automatic ad-hoc code signing (`codesign --force --deep --sign -`) to all binaries (`LidLockApp`, `lidlock` CLI) so Gatekeeper and AMFI allow them to run cleanly.
-     - Added quarantine clearing (`xattr -r -d com.apple.quarantine`) in `install.sh`.
-3. **Zero Host Interference Guaranteed**: Absolutely zero power modifications (`pmset`) were executed on the build machine.
-4. **Standalone Packaging Ready**:
-   - Archive: `/Users/abc/Desktop/lidlock/LidLock.zip` (469 KB)
-   - Setup Guide: `/Users/abc/Desktop/lidlock/HOW_TO_USE.md`
+1. **In-App Polish & Zero-Friction Setup**:
+   - Added `hasSleepPermission` and `setupSleepPermission()` to `SystemPowerController` (`Sources/LidLockLib/PowerController.swift`), enabling one-click native macOS admin permission setup (`NSAppleScript` + `visudo -cf` validation) directly from the Menu Bar UI.
+   - Added `LaunchAtLoginManager` (`Sources/LidLockLib/LaunchAtLoginManager.swift`) backed by `SMAppService.mainApp` and exposed a **Launch at Login** toggle in `AppView.swift`.
+   - Removed the unused `Sources/LidLockHelper` Swift executable target from `Package.swift`.
+2. **Open-Source Distribution Channels**:
+   - **One-line `curl` & Clone/Build**: Root `install.sh` and `uninstall.sh` support both `curl -fsSL ... | bash` (with `/dev/tty` sudo handling and GitHub Release binary fast path + source fallback) and local `./install.sh` source builds.
+   - **Homebrew Cask**: Added `Casks/lidlock.rb` with quarantine removal, clean uninstall restoring `pmset -a disablesleep 0`, and caveats.
+   - **Packaging**: Updated `scripts/package.sh` to support `--native`, `--version <ver>`, `visudo -cf` validation, and universal `arm64` + `x86_64` builds.
+3. **CI, Release & Documentation**:
+   - Added `.github/workflows/ci.yml` (`swift build` + `swift run lidlock-tests` on `macos-latest`) and `.github/workflows/release.yml` (universal `LidLock.zip` + SHA-256 on `v*` tags).
+   - Replaced `HOW_TO_USE.md` with `README.md`, added MIT `LICENSE`, and updated `.gitignore`.
 
 ---
 
 ## Active State of Codebase Files
-- **Repository Location**: `/Users/abc/Desktop/lidlock` (Git branch `main`)
-- **Universal Package**: `/Users/abc/Desktop/lidlock/dist/LidLock.app` & `/Users/abc/Desktop/lidlock/LidLock.zip`
-- **Build Pipeline**: `scripts/package.sh` (compiles universal binaries, signs them, generates resilient helper script & sudoers rule).
-
----
-
-## Immediate Next Steps for User
-1. Re-copy the updated `/Users/abc/Desktop/lidlock/LidLock.zip` to the Intel MacBook Pro.
-2. Unzip and run `./install.sh`.
+- **Branch**: `feat/open-source-distribution`
+- **Core Library**: `Sources/LidLockLib/` (`PowerController.swift`, `BatteryMonitor.swift`, `LidLockCoordinator.swift`, `PreferencesManager.swift`, `LaunchAtLoginManager.swift`)
+- **Menu Bar App**: `Sources/LidLockApp/` (`LidLockApp.swift`, `AppView.swift`)
+- **Tests**: `Tests/LidLockTests/` (`main.swift`, `LidLockCoordinatorTests.swift`, `TestHarness.swift`)
+- **Install & Packaging**: `install.sh`, `uninstall.sh`, `scripts/package.sh`, `Casks/lidlock.rb`
+- **CI/CD & Docs**: `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `README.md`, `LICENSE`
