@@ -1,28 +1,24 @@
-# Session Handoff: LidLock macOS Clamshell Wake Utility & Hermes WhatsApp Integration
+# Session Handoff: LidLock macOS Never-Sleep Menu Bar Utility
 
 ## Executive Summary
-1. **Goal Accomplished**: Created `LidLock`, a native macOS Menu Bar application and helper utility suite that keeps a target MacBook awake with the lid closed (closed-shell / clamshell mode) on both battery and AC power, integrates with Hermes Agent via WhatsApp webhook alerts at 15% battery, provides local HTTP and CLI control endpoints (`lidlock sleep`), and includes an automatic 4% emergency sleep fail-safe floor.
-2. **AMFI Killed: 9 Fix Applied**:
-   - The photo from the user showed: `./install.sh: line 28: 1456 Killed: 9 /usr/local/bin/lidlock-helper status`.
-   - **Root Cause**: On macOS, Apple Mobile File Integrity (AMFI) immediately sends `SIGKILL` (`Killed: 9`) to any `setuid root` (`chmod 4755`) binary that lacks an Apple Developer ID signature or has invalidated ad-hoc signatures after `lipo`.
-   - **Solution**:
-     - Switched `lidlock-helper` to an executable shell wrapper backed by a passwordless sudoers entry (`/etc/sudoers.d/lidlock`). This eliminates the fragile `setuid root` binary requirement and is 100% immune to AMFI kills across all macOS versions.
-     - Added automatic ad-hoc code signing (`codesign --force --deep --sign -`) to all binaries (`LidLockApp`, `lidlock` CLI) so Gatekeeper and AMFI allow them to run cleanly.
-     - Added quarantine clearing (`xattr -r -d com.apple.quarantine`) in `install.sh`.
-3. **Zero Host Interference Guaranteed**: Absolutely zero power modifications (`pmset`) were executed on the build machine.
-4. **Standalone Packaging Ready**:
-   - Archive: `/Users/abc/Desktop/lidlock/LidLock.zip` (469 KB)
-   - Setup Guide: `/Users/abc/Desktop/lidlock/HOW_TO_USE.md`
+1. **Hermes & Remote Control Removed**:
+   - Removed all Hermes Agent integration (`HermesWebhookClient.swift`, `HermesWebhookTests.swift`, webhook URL preferences, test alert UI/logic).
+   - Removed the `lidlock` CLI (`Sources/LidLockCLI`) and `LocalControlServer` (port `52488`), making LidLock a pure macOS Menu Bar app.
+   - Removed the 15% low-battery alert threshold and 4% emergency sleep floor.
+2. **Force Never Sleep Behavior**:
+   - When enabled, LidLock activates `pmset -a disablesleep 1` via `lidlock-helper` AND holds in-process `IOPMAssertion`s for both `kIOPMAssertionTypePreventUserIdleSystemSleep` and `kIOPMAssertionTypePreventUserIdleDisplaySleep`.
+   - Prevents screen dimming, display sleep, and system sleep when idle, on both battery and AC power, with the lid open or closed, and even when the screen is manually locked, until toggled off or LidLock is quit.
+   - Note: Software cannot prevent hardware power-off if the battery physically drains to 0%.
+3. **Verification**:
+   - `swift run lidlock-tests`: 28 assertions passed, 0 failed (including assertion checks for both `PreventUserIdleSystemSleep` and `PreventUserIdleDisplaySleep`).
+   - `./scripts/package.sh`: Built universal (`arm64` + `x86_64`) `dist/LidLock.app` and `LidLock.zip`, installed to `/Applications/LidLock.app`, and verified live `pmset -g assertions`.
 
 ---
 
 ## Active State of Codebase Files
-- **Repository Location**: `/Users/abc/Desktop/lidlock` (Git branch `main`)
+- **Repository Location**: `/Users/abc/Desktop/lidlock`
 - **Universal Package**: `/Users/abc/Desktop/lidlock/dist/LidLock.app` & `/Users/abc/Desktop/lidlock/LidLock.zip`
-- **Build Pipeline**: `scripts/package.sh` (compiles universal binaries, signs them, generates resilient helper script & sudoers rule).
-
----
-
-## Immediate Next Steps for User
-1. Re-copy the updated `/Users/abc/Desktop/lidlock/LidLock.zip` to the Intel MacBook Pro.
-2. Unzip and run `./install.sh`.
+- **Core Library**: `Sources/LidLockLib/` (`PowerController.swift`, `BatteryMonitor.swift`, `LidLockCoordinator.swift`, `PreferencesManager.swift`)
+- **Menu Bar App**: `Sources/LidLockApp/` (`LidLockApp.swift`, `AppView.swift`)
+- **Tests**: `Tests/LidLockTests/` (`main.swift`, `LidLockCoordinatorTests.swift`, `TestHarness.swift`)
+- **Setup Guide**: `/Users/abc/Desktop/lidlock/HOW_TO_USE.md`

@@ -6,14 +6,10 @@ public struct AppView: View {
     @ObservedObject var preferences: PreferencesManager = PreferencesManager.shared
 
     @State private var showingSettings: Bool = false
-    @State private var webhookURLInput: String = ""
-    @State private var testAlertInProgress: Bool = false
-    @State private var testAlertResultText: String?
     @State private var showingHelperAlert: Bool = false
 
     public init(coordinator: LidLockCoordinator) {
         self.coordinator = coordinator
-        self._webhookURLInput = State(initialValue: PreferencesManager.shared.hermesWebhookURL)
     }
 
     public var body: some View {
@@ -22,7 +18,6 @@ public struct AppView: View {
             Divider()
             toggleSection
             batterySection
-            hermesGatewaySection
 
             if showingSettings {
                 Divider()
@@ -33,10 +28,7 @@ public struct AppView: View {
             footerSection
         }
         .padding(14)
-        .frame(width: 320)
-        .onAppear {
-            webhookURLInput = preferences.hermesWebhookURL
-        }
+        .frame(width: 300)
     }
 
     // MARK: - Header
@@ -50,7 +42,7 @@ public struct AppView: View {
                 Text("LidLock")
                     .font(.headline)
                     .fontWeight(.bold)
-                Text(coordinator.isAwakeActive ? "Closed-Lid Awake Mode ACTIVE" : "Normal Sleep Mode")
+                Text(coordinator.isAwakeActive ? "Never Sleep Mode ACTIVE" : "Normal Sleep Mode")
                     .font(.caption)
                     .foregroundColor(coordinator.isAwakeActive ? .green : .secondary)
             }
@@ -62,7 +54,7 @@ public struct AppView: View {
                     .foregroundColor(showingSettings ? .accentColor : .primary)
             }
             .buttonStyle(.plain)
-            .help("Settings & Thresholds")
+            .help("Settings")
         }
     }
 
@@ -80,9 +72,9 @@ public struct AppView: View {
                 }
             )) {
                 VStack(alignment: .leading) {
-                    Text("Keep Awake with Lid Closed")
+                    Text("Force Never Sleep")
                         .font(.system(size: 13, weight: .semibold))
-                    Text("Prevents sleep when clamshell is shut")
+                    Text("Stays awake on battery/AC, lid closed, or locked")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -104,12 +96,11 @@ public struct AppView: View {
     // MARK: - Battery Section
     private var batterySection: some View {
         let state = coordinator.currentBatteryState
-        let isLow = Double(state.level) <= preferences.alertThreshold
 
         return HStack(spacing: 10) {
             Image(systemName: batteryIconName(for: state))
                 .font(.system(size: 20))
-                .foregroundColor(isLow ? .red : (state.isCharging ? .green : .primary))
+                .foregroundColor(state.isCharging ? .green : .primary)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
@@ -128,59 +119,11 @@ public struct AppView: View {
                             .frame(height: 6)
 
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(isLow ? Color.red : (state.isCharging ? Color.green : Color.accentColor))
+                            .fill(state.isCharging ? Color.green : Color.accentColor)
                             .frame(width: geo.size.width * CGFloat(max(0, min(100, state.level))) / 100.0, height: 6)
                     }
                 }
                 .frame(height: 6)
-            }
-        }
-        .padding(8)
-        .background(Color(NSColor.controlBackgroundColor))
-        .cornerRadius(8)
-    }
-
-    // MARK: - Hermes Gateway Section
-    private var hermesGatewaySection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "message.badge.filled.fill")
-                    .foregroundColor(.blue)
-                Text("Hermes WhatsApp Gateway")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                Spacer()
-                if testAlertInProgress {
-                    ProgressView()
-                        .scaleEffect(0.6)
-                }
-            }
-
-            if let result = testAlertResultText {
-                Text(result)
-                    .font(.caption2)
-                    .foregroundColor(result.contains("SUCCESS") ? .green : .red)
-                    .lineLimit(2)
-            }
-
-            HStack {
-                Text("Triggers WhatsApp alert at \(Int(preferences.alertThreshold))%")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-
-                Spacer()
-
-                Button("Test Alert") {
-                    testAlertInProgress = true
-                    testAlertResultText = nil
-                    Task {
-                        let (ok, msg) = await coordinator.sendTestAlert()
-                        testAlertInProgress = false
-                        testAlertResultText = ok ? "SUCCESS: Alert received!" : "ERROR: \(msg)"
-                    }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
             }
         }
         .padding(8)
@@ -194,35 +137,6 @@ public struct AppView: View {
             Text("Preferences")
                 .font(.caption)
                 .fontWeight(.bold)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Low Battery Alert Threshold: \(Int(preferences.alertThreshold))%")
-                    .font(.caption2)
-                Slider(value: Binding(
-                    get: { preferences.alertThreshold },
-                    set: { preferences.alertThreshold = $0 }
-                ), in: 5...30, step: 1)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Emergency Safety Sleep Floor: \(Int(preferences.emergencyFloor))%")
-                    .font(.caption2)
-                Slider(value: Binding(
-                    get: { preferences.emergencyFloor },
-                    set: { preferences.emergencyFloor = $0 }
-                ), in: 2...10, step: 1)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Hermes Webhook URL:")
-                    .font(.caption2)
-                TextField("http://127.0.0.1:8080/webhook", text: $webhookURLInput)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
-                    .onSubmit {
-                        preferences.hermesWebhookURL = webhookURLInput
-                    }
-            }
 
             Toggle("Keep Awake on App Launch", isOn: Binding(
                 get: { preferences.keepAwakeOnLaunch },
@@ -238,10 +152,6 @@ public struct AppView: View {
     // MARK: - Footer
     private var footerSection: some View {
         HStack {
-            Text("Port: \(preferences.localControlPort)")
-                .font(.caption2)
-                .foregroundColor(.secondary)
-
             Spacer()
 
             Button("Quit LidLock") {

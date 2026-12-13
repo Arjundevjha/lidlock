@@ -10,7 +10,6 @@ let package = Package(
         .library(name: "LidLockLib", targets: ["LidLockLib"]),
         .executable(name: "LidLockApp", targets: ["LidLockApp"]),
         .executable(name: "lidlock-helper", targets: ["LidLockHelper"]),
-        .executable(name: "lidlock", targets: ["LidLockCLI"]),
         .executable(name: "lidlock-tests", targets: ["LidLockTests"])
     ],
     targets: [
@@ -23,11 +22,6 @@ let package = Package(
             name: "LidLockHelper",
             dependencies: [],
             path: "Sources/LidLockHelper"
-        ),
-        .executableTarget(
-            name: "LidLockCLI",
-            dependencies: ["LidLockLib"],
-            path: "Sources/LidLockCLI"
         ),
         .executableTarget(
             name: "LidLockApp",

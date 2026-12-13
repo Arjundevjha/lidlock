@@ -22,12 +22,10 @@ mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Helpers"
 mkdir -p "$APP_DIR/Contents/Resources"
 
-echo "==> Creating Universal Binaries (arm64 + x86_64 Intel)..."
+echo "==> Creating Universal Binary (arm64 + x86_64 Intel)..."
 lipo -create "$ARM_DIR/LidLockApp" "$X86_DIR/LidLockApp" -output "$APP_DIR/Contents/MacOS/LidLockApp"
-lipo -create "$ARM_DIR/lidlock" "$X86_DIR/lidlock" -output "$APP_DIR/Contents/Helpers/lidlock"
 
 chmod +x "$APP_DIR/Contents/MacOS/LidLockApp"
-chmod +x "$APP_DIR/Contents/Helpers/lidlock"
 
 echo "==> Creating resilient lidlock-helper script (immune to AMFI Killed:9)..."
 cat << 'EOF' > "$APP_DIR/Contents/Helpers/lidlock-helper"
@@ -102,8 +100,7 @@ EOF
 
 echo "APPL????" > "$APP_DIR/Contents/PkgInfo"
 
-echo "==> Ad-hoc code signing all binaries and app bundle..."
-codesign --force --sign - "$APP_DIR/Contents/Helpers/lidlock"
+echo "==> Ad-hoc code signing app bundle..."
 codesign --force --deep --sign - "$APP_DIR"
 
 echo "==> Creating companion install script for target Mac..."
@@ -126,13 +123,11 @@ cp -R "$SCRIPT_DIR/LidLock.app" /Applications/
 echo "==> Clearing quarantine attributes..."
 xattr -r -d com.apple.quarantine /Applications/LidLock.app 2>/dev/null || true
 
-# 3. Install helper and CLI to /usr/local/bin
-echo "==> Installing helper and CLI tools to /usr/local/bin..."
+# 3. Install helper to /usr/local/bin
+echo "==> Installing helper tool to /usr/local/bin..."
 sudo mkdir -p /usr/local/bin
 sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock-helper" /usr/local/bin/lidlock-helper
-sudo cp "$SCRIPT_DIR/LidLock.app/Contents/Helpers/lidlock" /usr/local/bin/lidlock
 sudo chmod +x /usr/local/bin/lidlock-helper
-sudo chmod +x /usr/local/bin/lidlock
 
 # 4. Configure passwordless sudoers entry for pmset
 echo "==> Configuring passwordless sudoers rule for pmset..."
@@ -154,7 +149,6 @@ echo ""
 echo "=========================================="
 echo "✅ Installation Complete!"
 echo "LidLock is now installed and verified."
-echo "Hermes Agent can run 'lidlock sleep' or 'lidlock status'."
 echo "=========================================="
 open /Applications/LidLock.app
 EOF
@@ -174,7 +168,6 @@ killall LidLockApp 2>/dev/null || true
 echo "==> Removing installed files & sudoers rules..."
 sudo rm -rf /Applications/LidLock.app
 sudo rm -f /usr/local/bin/lidlock-helper
-sudo rm -f /usr/local/bin/lidlock
 sudo rm -f /etc/sudoers.d/lidlock
 
 echo "✅ LidLock uninstalled cleanly."

@@ -1,9 +1,9 @@
 import Foundation
+import IOKit.pwr_mgt
 
 public enum PowerControllerError: LocalizedError, Equatable {
     case helperNotInstalled(path: String)
     case helperExecutionFailed(code: Int32, message: String)
-    case sleepFailed(message: String)
 
     public var errorDescription: String? {
         switch self {
@@ -11,8 +11,6 @@ public enum PowerControllerError: LocalizedError, Equatable {
             return "Privileged helper is not installed at \(path)."
         case .helperExecutionFailed(let code, let message):
             return "Helper failed with exit code \(code): \(message)"
-        case .sleepFailed(let message):
-            return "System sleep failed: \(message)"
         }
     }
 }
@@ -20,15 +18,12 @@ public enum PowerControllerError: LocalizedError, Equatable {
 public protocol PowerControllerProtocol: AnyObject {
     var isClamshellAwake: Bool { get }
     func setClamshellAwake(_ awake: Bool) throws
-    func putSystemToSleep() throws
 }
 
 public final class MockPowerController: PowerControllerProtocol {
     public private(set) var isClamshellAwake: Bool
     public var setClamshellCalls: [Bool] = []
-    public var putSystemToSleepCalls: Int = 0
     public var onSetClamshellAwake: ((Bool) -> Void)?
-    public var onPutSystemToSleep: (() -> Void)?
     public var shouldThrowError: PowerControllerError?
 
     public init(initialAwake: Bool = false) {
@@ -43,14 +38,6 @@ public final class MockPowerController: PowerControllerProtocol {
         self.setClamshellCalls.append(awake)
         onSetClamshellAwake?(awake)
     }
-
-    public func putSystemToSleep() throws {
-        if let error = shouldThrowError {
-            throw error
-        }
-        self.putSystemToSleepCalls += 1
-        onPutSystemToSleep?()
-    }
 }
 
 public final class SystemPowerController: PowerControllerProtocol {
@@ -61,17 +48,24 @@ public final class SystemPowerController: PowerControllerProtocol {
 
     private let helperOverridePath: String?
     private(set) public var isClamshellAwake: Bool = false
+    private var activeAssertions: [String: IOPMAssertionID] = [:]
 
     public init(helperPath: String? = nil) {
         self.helperOverridePath = helperPath
         self.isClamshellAwake = self.readCurrentAwakeState()
+        if self.isClamshellAwake {
+            acquireSleepAssertions()
+        }
+    }
+
+    deinit {
+        releaseSleepAssertions()
     }
 
     public func resolvedHelperPath() -> String? {
         if let override = helperOverridePath, FileManager.default.fileExists(atPath: override) {
             return override
         }
-        // Also check app bundle helper location if running inside .app
         if let bundleHelper = Bundle.main.path(forResource: "lidlock-helper", ofType: nil) {
             return bundleHelper
         }
@@ -115,29 +109,40 @@ public final class SystemPowerController: PowerControllerProtocol {
             throw PowerControllerError.helperExecutionFailed(code: process.terminationStatus, message: output)
         }
 
+        if awake {
+            acquireSleepAssertions()
+        } else {
+            releaseSleepAssertions()
+        }
+
         self.isClamshellAwake = awake
     }
 
-    public func putSystemToSleep() throws {
-        // Disengage closed-lid mode first so clamshell sleep works
-        if isClamshellAwake {
-            try? setClamshellAwake(false)
+    private func acquireSleepAssertions() {
+        let reason = "LidLock Never Sleep Mode" as CFString
+        let types = [
+            kIOPMAssertionTypePreventUserIdleSystemSleep,
+            kIOPMAssertionTypePreventUserIdleDisplaySleep
+        ]
+        for assertionType in types where activeAssertions[assertionType] == nil {
+            var assertionID: IOPMAssertionID = 0
+            let status = IOPMAssertionCreateWithName(
+                assertionType as CFString,
+                IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                reason,
+                &assertionID
+            )
+            if status == kIOReturnSuccess {
+                activeAssertions[assertionType] = assertionID
+            }
         }
+    }
 
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
-        process.arguments = ["sleepnow"]
-
-        do {
-            try process.run()
-            process.waitUntilExit()
-        } catch {
-            throw PowerControllerError.sleepFailed(message: error.localizedDescription)
+    private func releaseSleepAssertions() {
+        for assertionID in activeAssertions.values {
+            IOPMAssertionRelease(assertionID)
         }
-
-        guard process.terminationStatus == 0 else {
-            throw PowerControllerError.sleepFailed(message: "pmset sleepnow exited with \(process.terminationStatus)")
-        }
+        activeAssertions.removeAll()
     }
 
     private func readCurrentAwakeState() -> Bool {
