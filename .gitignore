@@ -1,6 +1,10 @@
 .build/
 dist/
 *.zip
+*.sha256
 .DS_Store
 *.swp
 DerivedData/
+task.md
+implementation_plan.md
+graphify-out/
