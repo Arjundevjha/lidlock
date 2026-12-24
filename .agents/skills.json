@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": "~/dotfiles/skills/library",
+      "include_only": [
+        "cli-developer",
+        "devops-engineer"
+      ]
+    }
+  ]
+}
