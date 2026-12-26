@@ -1,5 +1,7 @@
 # LidLock
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
 A lightweight macOS Menu Bar utility that forces your MacBook to stay awake — on battery or AC power, with the lid open or closed, and even when the screen is locked — with a single toggle.
 
 ## Requirements
@@ -97,4 +99,4 @@ Restores normal macOS sleep (`disablesleep 0`) and removes `LidLock.app`, `/usr/
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MITNC-1.1 — see [LICENSE](LICENSE).
